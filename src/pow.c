@@ -798,6 +798,8 @@ mpc_pow (mpc_ptr z, mpc_srcptr x, mpc_srcptr y, mpc_rnd_t rnd)
          inex_im = MPC_INEX_IM(ret_exp);
          if (mpfr_inf_p (mpc_realref (z)))
            inex_re = mpc_fix_inf (mpc_realref (z), MPC_RND_RE(rnd));
+         else if (mpfr_zero_p (mpc_realref (z)) && inex_re != 0 && !z_imag)
+           inex_re = mpc_fix_zero (mpc_realref (z), MPC_RND_RE(rnd));
          if (mpfr_inf_p (mpc_imagref (z)))
            {
              if (z_real)
@@ -805,6 +807,8 @@ mpc_pow (mpc_ptr z, mpc_srcptr x, mpc_srcptr y, mpc_rnd_t rnd)
              else
                inex_im = mpc_fix_inf (mpc_imagref (z), MPC_RND_IM(rnd));
            }
+         else if (mpfr_zero_p (mpc_imagref (z)) && inex_im != 0 && !z_real)
+           inex_im = mpc_fix_zero (mpc_imagref (z), MPC_RND_IM(rnd));
          ret = MPC_INEX(inex_re,inex_im);
          goto exact;
       }

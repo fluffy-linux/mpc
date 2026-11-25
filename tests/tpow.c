@@ -124,12 +124,51 @@ check_divby0_exc (void)
   mpc_clear (w);
 }
 
+/* bug reported by Per Magnus Veierland:
+   ternary values are wrong in case of underflow */
+static void
+bug20261124 (void)
+{
+  mpc_t x, y, z;
+  int inex;
+  mpc_init2 (x, 53);
+  mpc_init2 (y, 53);
+  mpc_init2 (z, 53);
+  mpc_set_ui_ui (x, 3, 4, MPC_RNDNN);
+  mpc_set_ui_ui (y, 0, 1, MPC_RNDNN);
+  mpfr_mul_2ui (mpc_imagref (y), mpc_imagref (y), 64, MPFR_RNDN);
+  inex = mpc_pow (z, x, y, MPC_RNDDD);
+  /* since we round down, both ternary values should be < 0 */
+  if (MPC_INEX_RE(inex) >= 0) {
+    printf ("Error in bug20261124 for MPC_RNDDD: inex(real)>=0\n");
+    exit (1);
+  }
+  if (MPC_INEX_IM(inex) >= 0) {
+    printf ("Error in bug20261124 for MPC_RNDDD: inex(imag)>=0\n");
+    exit (1);
+  }
+  inex = mpc_pow (z, x, y, MPC_RNDUU);
+  /* since we round up, both ternary values should be > 0 */
+  if (MPC_INEX_RE(inex) <= 0) {
+    printf ("Error in bug20261124 for MPC_RNDUU: inex(real)<=0\n");
+    exit (1);
+  }
+  if (MPC_INEX_IM(inex) <= 0) {
+    printf ("Error in bug20261124 for MPC_RNDUU: inex(imag)<=0\n");
+    exit (1);
+  }
+  mpc_clear (x);
+  mpc_clear (y);
+  mpc_clear (z);
+}
+
 int
 main (void)
 {
   test_start ();
 
   bug20200208 ();
+  bug20261124 ();
 
   reuse_bug ();
 
